@@ -6,10 +6,16 @@ screen = pygame.display.set_mode((1200,800))
 pygame.display.set_caption('Angry Birds Local Multiplayer')
 clock = pygame.time.Clock()
 #General Variables-----------------------------------------------------------------------------------------------------------
-displaymenu_=0                          #to decide the screen display
+displaymenu_=2                          #to decide the screen display
 time=0                                  #to track relative time per loop
 mouse_pos=pygame.mouse.get_pos()
 match_no=0
+gravity=0.25
+grav_on=False
+drag=False
+vel_x=0
+vel_y=0
+launch=False
 #Surface,rectangles and image initiation-------------------------------------------------------------------------------------
 #start page
 start_page = pygame.image.load('Images/Background/startpage.png.webp').convert()
@@ -30,6 +36,12 @@ exit_rect = exit_button_resized.get_rect(center = (1120,720))
 #game page
 game_page = pygame.image.load('Images/Background/game_display.jpg').convert()
 game_page_resized = pygame.transform.scale(game_page,(1200,800))
+sling_image = pygame.image.load('Images/Slingshots/slingshot.png').convert_alpha()
+sling_image_resized = pygame.transform.scale(sling_image,(30,120))
+slingr_image = pygame.image.load('Images/Slingshots/slingshot_reverse.png').convert_alpha()
+slingr_image_resized = pygame.transform.scale(slingr_image,(30,120))
+red_image_resized_game = pygame.transform.scale(red_image,(20,20))
+red_rect=red_image_resized_game.get_rect(center =(315,580))
 
 #match select page
 match_select_page = pygame.image.load('Images/Background/match_select_page.jpg').convert()
@@ -94,19 +106,45 @@ while power:
     if displaymenu_==2:
         screen.blit(game_page_resized,(0,0))
         screen.blit(back_button_resized,back_rect)
+        screen.blit(sling_image_resized,(300,570))
+        screen.blit(slingr_image_resized,(870,570))
         if back_rect.collidepoint(mouse_pos):
             for event in pygame.event.get():
                 if event.type == pygame.MOUSEBUTTONDOWN:
                     displaymenu_=1
-    #quit mechanism---------------------------------------------------    
+        screen.blit(red_image_resized_game,red_rect)
+        if red_rect.collidepoint(mouse_pos):
+            for event in pygame.event.get():
+                if event.type == pygame.MOUSEBUTTONDOWN:
+                    mouse_pos = pygame.mouse.get_pos()
+                    drag=True
+                if event.type == pygame.MOUSEBUTTONUP:
+                    drag=False
+                    launch=True
+        if drag:                
+            red_rect.x = mouse_pos[0] - 10
+            red_rect.y = mouse_pos[1] - 10
+        if launch:
+            if (red_rect.x!=315 or red_rect.y!=580):
+                vel_x=(315-red_rect.x)/8
+                vel_y=(580-red_rect.y)/8
+                grav_on=True
+                launch=False
+        red_rect.x += vel_x
+        red_rect.y += vel_y
+        if grav_on:vel_y+=gravity
+        if red_rect.bottom > 690 and vel_y>0: 
+            vel_y = (-0.4)*vel_y
+            vel_x = (0.4)*vel_x
+#quit mechanism-----------------------------------------------------------------------------
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             power = False
-    #displayupdate-----------------------------------------------------
+#displayupdate------------------------------------------------------------------------------
     pygame.display.update()
 
     clock.tick(60)
     time+=1
-#To quit the game------------------------------------------------------
+#To quit the game---------------------------------------------------------------------------
 pygame.quit()
 exit()
