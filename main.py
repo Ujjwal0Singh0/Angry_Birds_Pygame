@@ -1,5 +1,6 @@
 import math
 import pygame
+#import numpy as np
 pygame.init()
 power=True
 screen = pygame.display.set_mode((1200,800))
@@ -16,6 +17,7 @@ drag=False
 vel_x=0
 vel_y=0
 launch=False
+tower_items_1=[[['w',400],['r',400],['i',400],['w',400]],[['i',400],['r',400],['w',400],['w',400]]]
 #Surface,rectangles and image initiation-------------------------------------------------------------------------------------
 #start page
 start_page = pygame.image.load('Images/Background/startpage.png.webp').convert()
@@ -42,7 +44,20 @@ slingr_image = pygame.image.load('Images/Slingshots/slingshot_reverse.png').conv
 slingr_image_resized = pygame.transform.scale(slingr_image,(30,120))
 red_image_resized_game = pygame.transform.scale(red_image,(20,20))
 red_rect=red_image_resized_game.get_rect(center =(315,580))
-
+wood = pygame.image.load('Images/tower items/wood.png').convert_alpha()
+wood_resize = pygame.transform.scale(wood,(80,40))
+ice = pygame.image.load('Images/tower items/ice.png').convert_alpha()
+ice_resize = pygame.transform.scale(ice,(80,40))
+rock = pygame.image.load('Images/tower items/rock.png').convert_alpha()
+rock_resize = pygame.transform.scale(rock,(80,40))
+wood_d = pygame.image.load('Images/tower items/wood_d.png').convert_alpha()
+wood_d_resize = pygame.transform.scale(wood_d,(80,40))
+ice_d = pygame.image.load('Images/tower items/ice_d.png').convert_alpha()
+ice_d_resize = pygame.transform.scale(ice_d,(80,40))
+rock_d = pygame.image.load('Images/tower items/rock_d.png').convert_alpha()
+rock_d_resize = pygame.transform.scale(rock_d,(80,40))
+#--------
+#--------
 #match select page
 match_select_page = pygame.image.load('Images/Background/match_select_page.jpg').convert()
 match_select_page_resized = pygame.transform.scale(match_select_page,(1200,800))
@@ -108,6 +123,47 @@ while power:
         screen.blit(back_button_resized,back_rect)
         screen.blit(sling_image_resized,(300,570))
         screen.blit(slingr_image_resized,(870,570))
+        #screen display of tower items
+        for i_, row in enumerate(tower_items_1):
+            for j_, cell in enumerate(row):
+                # cell is something like ['w', 400]
+                if cell[0] == 'w':
+                    cell.append(wood_resize.get_rect(bottomleft=(1000 + (i_ * 80), 690 - (j_ * 40))))
+                    if cell[1] > 200:
+                        screen.blit(wood_resize, cell[2])
+                    elif cell[1] > 0:
+                        cell[2] = wood_d_resize.get_rect(bottomleft=(1000 + (i_ * 80), 690 - (j_ * 40)))
+                        screen.blit(wood_d_resize, cell[2])
+                if cell[0] == 'i':
+                    cell.append(ice_resize.get_rect(bottomleft=(1000 + (i_ * 80), 690 - (j_ * 40))))
+                    if cell[1] > 200:
+                        screen.blit(ice_resize, cell[2])
+                    elif cell[1] > 0:
+                        cell[2] = ice_d_resize.get_rect(bottomleft=(1000 + (i_ * 80), 690 - (j_ * 40)))
+                        screen.blit(ice_d_resize, cell[2])
+                if cell[0] == 'r':
+                    cell.append(rock_resize.get_rect(bottomleft=(1000 + (i_ * 80), 690 - (j_ * 40))))
+                    if cell[1] > 200:
+                        screen.blit(rock_resize, cell[2])
+                    elif cell[1] > 0:
+                        cell[2] = rock_d_resize.get_rect(bottomleft=(1000 + (i_ * 80), 690 - (j_ * 40)))
+                        screen.blit(rock_d_resize, cell[2])
+        #collision mechanism
+        for i in tower_items_1:
+            for j in i:
+                if j[2].colliderect(red_rect) and j[1]>0:
+                    if (vel_x**2 + vel_y**2)>150:
+                        j[1]-=400
+                        vel_x=vel_x/(5)
+                        vel_y=vel_y/5
+                    elif (vel_x**2+vel_y**2)>70:
+                        j[1]-=200
+                        vel_x=vel_x/(-5)
+                        vel_y=vel_y/5
+                    else:
+                        vel_x= vel_x/(-5)
+                        vel_y=(vel_y)/(-5)
+                
         if back_rect.collidepoint(mouse_pos):
             for event in pygame.event.get():
                 if event.type == pygame.MOUSEBUTTONDOWN:
