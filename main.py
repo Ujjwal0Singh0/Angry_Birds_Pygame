@@ -116,14 +116,18 @@ class Bird(pygame.sprite.Sprite):
             if self.player==1:
                 if (self.rect.centerx!=315 or self.rect.centery!=580):
                     self.vel_x=(315-self.rect.centerx)/6
+                    self.vel_x=min(15,self.vel_x)
                     self.vel_y=(580-self.rect.centery)/6
+                    self.vel_y=min(15,self.vel_y)
                     self.grav=True
                     self.launch=False
                     Bird.chances[0]-=1
             else:
                 if (self.rect.centerx!=870 or self.rect.centery!=580):
                     self.vel_x=(870-self.rect.centerx)/6
+                    self.vel_x=max(-15,self.vel_x)
                     self.vel_y=(580-self.rect.centery)/6
+                    self.vel_y=min(15,self.vel_y)
                     self.grav=True
                     self.launch=False
                     Bird.chances[1]-=1
@@ -163,8 +167,8 @@ def collision_bird(bird: Bird, block: Block):
         combined_half_width = (bird.rect.width + block.rect.width) / 2
         combined_half_height = (bird.rect.height + block.rect.height) / 2
 
-        overlap_x = combined_half_width - dx
-        overlap_y = combined_half_height - dy
+        overlap_x = combined_half_width - abs(dx)
+        overlap_y = combined_half_height - abs(dy)
 
         if overlap_x < overlap_y:
             # Side collision
@@ -259,14 +263,14 @@ text_display1=pygame.font.Font("Fonts/White Beach.otf", 50).render("Player 1 Tur
 text_display2=pygame.font.Font("Fonts/White Beach.otf", 50).render("Player 2 Turn!",True,(0,0,255))
 #-----------------------------------------------------------------------------------------------------------------
 game_over_font = pygame.font.SysFont('comicsansms', 80)  # or any other font you like
-game_over1_text = game_over_font.render('GAME OVER! Player 1 Won!!!', True, (255, 0, 0)) 
-game_over2_text=game_over_font.render('GAME OVER! Player 2 Won!!!', True, (0, 0, 255))
+game_over1_text = game_over_font.render('GAME OVER! Player 2 Won!!!', True, (255, 0, 0)) 
+game_over2_text = game_over_font.render('GAME OVER! Player 1 Won!!!', True, (0, 0, 255))
 game_over1_surface = pygame.Surface((screen.get_width(), screen.get_height()))
 game_over1_surface.set_alpha(180)  # transparency: 0=fully transparent, 255=solid
-game_over1_surface.fill((0, 0, 0))  # black background
+game_over1_surface.fill((255,255, 255))  # black background
 game_over2_surface = pygame.Surface((screen.get_width(), screen.get_height()))
 game_over2_surface.set_alpha(180)  # transparency: 0=fully transparent, 255=solid
-game_over2_surface.fill((0, 0, 0))
+game_over2_surface.fill((255, 255, 255))
 text_rect1 = game_over1_text.get_rect(center=(screen.get_width() // 2, screen.get_height() // 2))
 text_rect2 = game_over2_text.get_rect(center=(screen.get_width() // 2, screen.get_height() // 2))
 game_over1_surface.blit(game_over1_text, text_rect1)
@@ -391,9 +395,9 @@ while power:
         screen.blit(sling_image,(300,570))
         screen.blit(slingr_image,(870,570))
         if same_chance:
-            screen.blit(text_display1,(470,100))
+            screen.blit(text_display1,(470,720))
         else:
-            screen.blit(text_display2,(470,100))
+            screen.blit(text_display2,(470,720))
         #screen display of tower items
         if levelno==1:
             for i_, row in enumerate(tower1_items_1):
@@ -472,7 +476,7 @@ while power:
                     for i in birds_group:
                         i.grav=False
                     Bird.chances=[4,4]
-        if Bird.chances==[0,0] and bomb2.vel_x==0:
+        if Bird.chances==[0,0] and (bomb2.vel_x==0) :
             Bird.chances=[4,4]
         gameover1=True
         gameover2=True
@@ -485,7 +489,28 @@ while power:
                 if tower2_items_1[i_][j_].health>0:
                     gameover2=False
         if gameover1 or gameover2:
-             displaymenu_=3
+            displaymenu_=3
+            for i_, row in enumerate(tower1_items_1):
+                for j_, cell in enumerate(row):
+                    cell.health=400
+            for i_, row in enumerate(tower2_items_1):
+                for j_, cell in enumerate(row):
+                    cell.health=400
+            for i_, row in enumerate(tower1_items_2):
+                for j_, cell in enumerate(row):
+                    cell.health=400
+            for i_, row in enumerate(tower2_items_2):
+                for j_, cell in enumerate(row):
+                    cell.health=400
+            for i_, row in enumerate(tower1_items_3):
+                for j_, cell in enumerate(row):
+                    cell.health=400
+            for i_, row in enumerate(tower2_items_3):
+                for j_, cell in enumerate(row):
+                    cell.health=400
+            for i in birds_group:
+                i.grav=False
+            Bird.chances=[4,4]
 #-------------------------------------------------------------------------------------------
     if displaymenu_==3:
         if gameover1:
