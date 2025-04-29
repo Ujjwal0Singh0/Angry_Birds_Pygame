@@ -286,7 +286,7 @@ back_rect = back_button.get_rect(topleft = (10,10))
 #GAME LOOP----------------------------------------------------------------------------------------------------------------------------
 while power:
     mouse_pos=pygame.mouse.get_pos()
-    
+    same_chance=(Bird.chances[0]==Bird.chances[1])
     if displaymenu_==0:
         screen.blit(start_page,(0,0))
         screen.blit(red_image,(150+(25*(math.sin(time/25))),400-(20*(math.cos(time/25)))))
@@ -334,7 +334,7 @@ while power:
         screen.blit(back_button,back_rect)
         screen.blit(sling_image,(300,570))
         screen.blit(slingr_image,(870,570))
-        if Bird.chances[0]==Bird.chances[1]:
+        if same_chance:
             screen.blit(text_display1,(470,100))
         else:
             screen.blit(text_display2,(470,100))
@@ -347,7 +347,7 @@ while power:
                 tower_items_2[i_][j_].update()
         #collision
         for i in birds_group:
-            if Bird.chances[0]==Bird.chances[1]:
+            if same_chance:
                 for i_, row in enumerate(tower_items_1):
                     for j_, cell in enumerate(row):
                         collision_bird(i,cell)
