@@ -11,7 +11,7 @@ class Bird(pygame.sprite.Sprite):
         self.typeno=0
         self.player=player
         if self.player==1:
-            self.image = pygame.transform.scale(pygame.image.load(f'Images/birds/{_type}.png').convert_alpha(),(25,25))
+            self.image = BIRD_IMAGES[_type]
             self.rect = self.image.get_rect()
             if self._type=='red':
                 self.rect.center=(315,580)
@@ -26,7 +26,7 @@ class Bird(pygame.sprite.Sprite):
                 self.rect.center=(420,685)
                 self.typeno=1
         else:
-            self.image =pygame.transform.flip(pygame.transform.scale(pygame.image.load(f'Images/birds/{_type}.png').convert_alpha(),(25,25)),True,False)
+            self.image =pygame.transform.flip(BIRD_IMAGES[_type],True,False)
             self.rect = self.image.get_rect()
             if self._type=='red':
                 self.rect.center=(890,580)
@@ -132,18 +132,22 @@ class Block(pygame.sprite.Sprite):
     def __init__(self,_type,posn):
         super().__init__()
         self._type=_type
-        self.image = pygame.transform.scale(pygame.image.load(f"Images/tower items/{_type}.png").convert_alpha(),(80,40))
+        self.image = BLOCK_IMAGES[_type]
         self.rect = self.image.get_rect()
         if posn[0]==2:
-            self.rect.bottomleft=(1000 + (posn[1] * 80), 690 - (posn[2] * 40))
+            self.rect.bottomleft=(950+ (posn[1] * 80), 690 - (posn[2] * 40))
         else:
-            self.rect.bottomleft=(140 - (posn[1] * 80), 690 - (posn[2] * 40))
+            self.rect.bottomleft=(180 - (posn[1] * 80), 690 - (posn[2] * 40))
         self.health=400
+        self.damaged=True
     def update(self):
         if self.health==400:
             screen.blit(self.image,self.rect)
         elif self.health<400 and self.health>0:
-            self.image = pygame.transform.scale(pygame.image.load(f'Images/tower items/{self._type}_d.png').convert_alpha(),(80,40))
+            if self.damaged:
+                self._type+='_d'
+                self.damaged=False
+            self.image = BLOCK_IMAGES[self._type]
             screen.blit(self.image,self.rect)
         
         
@@ -154,8 +158,8 @@ class Block(pygame.sprite.Sprite):
 def collision_bird(bird: Bird, block: Block):
     if bird.rect.colliderect(block.rect):
         # Calculate differences
-        dx = abs(bird.rect.centerx - block.rect.centerx)
-        dy = abs(bird.rect.centery - block.rect.centery)
+        dx = (bird.rect.centerx - block.rect.centerx)
+        dy = (bird.rect.centery - block.rect.centery)
         combined_half_width = (bird.rect.width + block.rect.width) / 2
         combined_half_height = (bird.rect.height + block.rect.height) / 2
 
@@ -169,16 +173,25 @@ def collision_bird(bird: Bird, block: Block):
             if block.health>0:
                 bird.vel_x *= -0.4
                 bird.vel_y *= 0.4
+                if dx > 0:
+                    bird.rect.left = block.rect.right
+                else:
+                    bird.rect.right = block.rect.left
             else:
                 bird.vel_x *= 0.4
                 bird.vel_y *= 0.4
         else:
             # Top/bottom collision
-            if abs(bird.vel_y)> 12:
+            if abs(bird.vel_y) > 12:
                 apply_damage(bird, block)
             if block.health>0:
                 bird.vel_y *= -0.4
                 bird.vel_x *= 0.4 
+                if dy > 0:
+                    bird.rect.top = block.rect.bottom
+                else:
+                    bird.rect.bottom = block.rect.top
+
             else:
                 bird.vel_y *= 0.4
                 bird.vel_x *= 0.4
@@ -207,12 +220,16 @@ screen = pygame.display.set_mode((1200,800))
 pygame.display.set_caption('Angry Birds Local Multiplayer')
 clock = pygame.time.Clock()
 #General Variables-----------------------------------------------------------------------------------------------------------
-displaymenu_=2                          #to decide the screen display
+displaymenu_=0                            #to decide the screen display
 time=0                                  #to track relative time per loop
-match_no=0
+levelno=0
 gravity=0.25
-tower_items_1=[['wood','rock','ice','wood'],['ice','rock','wood','wood']]
-tower_items_2=[['wood','rock','ice','wood'],['ice','rock','wood','wood']]
+tower1_items_1=[['wood','rock','ice','wood'],['ice','rock','wood','wood']]
+tower2_items_1=[['wood','rock','ice','wood'],['ice','rock','wood','wood']]
+tower1_items_2=[['wood','rock','ice'],['rock','wood'],['ice']]
+tower2_items_2=[['wood','rock','ice'],['rock','wood'],['ice']]
+tower1_items_3=[['ice','wood','rock'],['wood'],['ice','wood','rock']]
+tower2_items_3=[['ice','wood','rock'],['wood'],['ice','wood','rock']]
 #App variables---------------------------------------------------------------------------------------------------------------
 
 #Surface,rectangles and image initiation-------------------------------------------------------------------------------------
@@ -240,13 +257,54 @@ sling_image = pygame.transform.scale(sling_image,(30,120))
 slingr_image = pygame.transform.flip(sling_image,True,False)
 text_display1=pygame.font.Font("Fonts/White Beach.otf", 50).render("Player 1 Turn!",True,(255,0,0))
 text_display2=pygame.font.Font("Fonts/White Beach.otf", 50).render("Player 2 Turn!",True,(0,0,255))
-#--------
-for i_, row in enumerate(tower_items_1):
+#-----------------------------------------------------------------------------------------------------------------
+game_over_font = pygame.font.SysFont('comicsansms', 80)  # or any other font you like
+game_over1_text = game_over_font.render('GAME OVER! Player 1 Won!!!', True, (255, 0, 0)) 
+game_over2_text=game_over_font.render('GAME OVER! Player 2 Won!!!', True, (0, 0, 255))
+game_over1_surface = pygame.Surface((screen.get_width(), screen.get_height()))
+game_over1_surface.set_alpha(180)  # transparency: 0=fully transparent, 255=solid
+game_over1_surface.fill((0, 0, 0))  # black background
+game_over2_surface = pygame.Surface((screen.get_width(), screen.get_height()))
+game_over2_surface.set_alpha(180)  # transparency: 0=fully transparent, 255=solid
+game_over2_surface.fill((0, 0, 0))
+text_rect1 = game_over1_text.get_rect(center=(screen.get_width() // 2, screen.get_height() // 2))
+text_rect2 = game_over2_text.get_rect(center=(screen.get_width() // 2, screen.get_height() // 2))
+game_over1_surface.blit(game_over1_text, text_rect1)
+game_over2_surface.blit(game_over2_text,text_rect2)
+#Data Structures for game elements---------------------------------------------------------------------------------------------------
+BIRD_IMAGES={
+    'red': pygame.transform.scale(pygame.image.load('Images/birds/red.png').convert_alpha(), (25,25)),
+    'blue': pygame.transform.scale(pygame.image.load('Images/birds/blue.png').convert_alpha(), (25,25)),
+    'chuck': pygame.transform.scale(pygame.image.load('Images/birds/chuck.png').convert_alpha(), (25,25)),
+    'bomb': pygame.transform.scale(pygame.image.load('Images/birds/bomb.png').convert_alpha(), (25,25)),
+}
+BLOCK_IMAGES={
+    'wood': pygame.transform.scale(pygame.image.load('Images/tower items/wood.png').convert_alpha(),(80,40)),
+    'ice': pygame.transform.scale(pygame.image.load('Images/tower items/ice.png').convert_alpha(),(80,40)),
+    'rock': pygame.transform.scale(pygame.image.load('Images/tower items/rock.png').convert_alpha(),(80,40)),
+    'wood_d':pygame.transform.scale(pygame.image.load('Images/tower items/wood_d.png').convert_alpha(),(80,40)),
+    'ice_d':pygame.transform.scale(pygame.image.load('Images/tower items/ice_d.png').convert_alpha(),(80,40)),
+    'rock_d':pygame.transform.scale(pygame.image.load('Images/tower items/rock_d.png').convert_alpha(),(80,40)),
+}
+#--------Declaration of blocks
+for i_, row in enumerate(tower1_items_1):
     for j_, cell in enumerate(row):
-        tower_items_1[i_][j_]=Block(cell,[1,i_,j_])
-for i_, row in enumerate(tower_items_2):
+        tower1_items_1[i_][j_]=Block(cell,[1,i_,j_])
+for i_, row in enumerate(tower2_items_1):
     for j_, cell in enumerate(row):
-        tower_items_2[i_][j_]=Block(cell,[2,i_,j_])
+        tower2_items_1[i_][j_]=Block(cell,[2,i_,j_])
+for i_, row in enumerate(tower1_items_2):
+    for j_, cell in enumerate(row):
+        tower1_items_2[i_][j_]=Block(cell,[1,i_,j_])
+for i_, row in enumerate(tower2_items_2):
+    for j_, cell in enumerate(row):
+        tower2_items_2[i_][j_]=Block(cell,[2,i_,j_])
+for i_, row in enumerate(tower1_items_3):
+    for j_, cell in enumerate(row):
+        tower1_items_3[i_][j_]=Block(cell,[1,i_,j_])
+for i_, row in enumerate(tower2_items_3):
+    for j_, cell in enumerate(row):
+        tower2_items_3[i_][j_]=Block(cell,[2,i_,j_])
 ###
 red1=Bird('red',1)
 blue1=Bird('blue',1)
@@ -265,7 +323,8 @@ birds_group.add(red2)
 birds_group.add(blue2)
 birds_group.add(chuck2)
 birds_group.add(bomb2)
-#--------
+
+#------------------------------------------------------------------------------------------------------------------------------------
 #match select page
 match_select_page = pygame.image.load('Images/Background/match_select_page.jpg').convert()
 match_select_page = pygame.transform.scale(match_select_page,(1200,800))
@@ -314,17 +373,17 @@ while power:
             for event in pygame.event.get():
                 if event.type == pygame.MOUSEBUTTONDOWN:
                     displaymenu_=2
-                    match_no=0
+                    levelno=1
         if two_rect.collidepoint(mouse_pos):
             for event in pygame.event.get():
                 if event.type == pygame.MOUSEBUTTONDOWN:
                     displaymenu_=2
-                    match_no=1
+                    levelno=2
         if three_rect.collidepoint(mouse_pos):
             for event in pygame.event.get():
                 if event.type == pygame.MOUSEBUTTONDOWN:
                     displaymenu_=2
-                    match_no=2
+                    levelno=3
 #-------------------------------------------------------------------------------------------
     if displaymenu_==2:
         screen.blit(game_page,(0,0))
@@ -336,18 +395,38 @@ while power:
         else:
             screen.blit(text_display2,(470,100))
         #screen display of tower items
-        for i_, row in enumerate(tower_items_1):
-            for j_, cell in enumerate(row):
-                tower_items_1[i_][j_].update()
-        for i_, row in enumerate(tower_items_2):
-            for j_, cell in enumerate(row):
-                tower_items_2[i_][j_].update()
+        if levelno==1:
+            for i_, row in enumerate(tower1_items_1):
+                for j_, cell in enumerate(row):
+                    tower1_items_1[i_][j_].update()
+            for i_, row in enumerate(tower2_items_1):
+                for j_, cell in enumerate(row):
+                    tower2_items_1[i_][j_].update()
+        elif levelno==2:
+            for i_, row in enumerate(tower1_items_2):
+                for j_, cell in enumerate(row):
+                    tower1_items_2[i_][j_].update()
+            for i_, row in enumerate(tower2_items_2):
+                for j_, cell in enumerate(row):
+                    tower2_items_2[i_][j_].update()
+        elif levelno==3:
+            for i_, row in enumerate(tower1_items_3):
+                for j_, cell in enumerate(row):
+                    tower1_items_3[i_][j_].update()
+            for i_, row in enumerate(tower2_items_3):
+                for j_, cell in enumerate(row):
+                    tower2_items_3[i_][j_].update()
         #collision
-        tower_items = tower_items_1 if Bird.chances[0] == Bird.chances[1] else tower_items_2
+        if levelno==1:
+            tower_items = tower1_items_1 if same_chance else tower2_items_1
+        elif levelno==2:
+            tower_items = tower1_items_2 if same_chance else tower2_items_2
+        elif levelno==3:
+            tower_items = tower1_items_3 if same_chance else tower2_items_3
         for i in birds_group:
             for row in tower_items:
                 for cell in row:
-                    if cell.health>0:
+                    if cell.health>0 and Bird.chances[i.player-1]==i.typeno-1:
                         collision_bird(i, cell)
 
 
@@ -372,7 +451,22 @@ while power:
             for event in pygame.event.get():
                 if event.type == pygame.MOUSEBUTTONDOWN:
                     displaymenu_=1
-                    for i_, row in enumerate(tower_items_1):
+                    for i_, row in enumerate(tower1_items_1):
+                        for j_, cell in enumerate(row):
+                            cell.health=400
+                    for i_, row in enumerate(tower2_items_1):
+                        for j_, cell in enumerate(row):
+                            cell.health=400
+                    for i_, row in enumerate(tower1_items_2):
+                        for j_, cell in enumerate(row):
+                            cell.health=400
+                    for i_, row in enumerate(tower2_items_2):
+                        for j_, cell in enumerate(row):
+                            cell.health=400
+                    for i_, row in enumerate(tower1_items_3):
+                        for j_, cell in enumerate(row):
+                            cell.health=400
+                    for i_, row in enumerate(tower2_items_3):
                         for j_, cell in enumerate(row):
                             cell.health=400
                     for i in birds_group:
@@ -380,13 +474,36 @@ while power:
                     Bird.chances=[4,4]
         if Bird.chances==[0,0] and bomb2.vel_x==0:
             Bird.chances=[4,4]
+        gameover1=True
+        gameover2=True
+        for i_, row in enumerate(tower1_items_1):
+            for j_, cell in enumerate(row):
+                if tower1_items_1[i_][j_].health>0:
+                    gameover1=False
+        for i_, row in enumerate(tower2_items_1):
+            for j_, cell in enumerate(row):
+                if tower2_items_1[i_][j_].health>0:
+                    gameover2=False
+        if gameover1 or gameover2:
+             displaymenu_=3
+#-------------------------------------------------------------------------------------------
+    if displaymenu_==3:
+        if gameover1:
+            screen.blit(game_over1_surface, (0, 0))
+        elif gameover2:
+            screen.blit(game_over2_surface, (0, 0))
+        screen.blit(back_button,back_rect)
+        if back_rect.collidepoint(mouse_pos):
+            for event in pygame.event.get():
+                if event.type == pygame.MOUSEBUTTONDOWN:
+                    displaymenu_=1
 #quit mechanism-----------------------------------------------------------------------------
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             power = False
 #displayupdate------------------------------------------------------------------------------
-    pygame.display.update()
     clock.tick(60)
+    pygame.display.update()
     time+=1
 #To quit the game---------------------------------------------------------------------------
 pygame.quit()
