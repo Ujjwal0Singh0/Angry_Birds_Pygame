@@ -153,11 +153,6 @@ class Block(pygame.sprite.Sprite):
                 self.damaged=False
             self.image = BLOCK_IMAGES[self._type]
             screen.blit(self.image,self.rect)
-        
-        
-
-
-
 #extra functions------------------------------------------------------------------------------------------------------------
 def collision_bird(bird: Bird, block: Block):
     if bird.rect.colliderect(block.rect):
@@ -195,11 +190,9 @@ def collision_bird(bird: Bird, block: Block):
                     bird.rect.top = block.rect.bottom
                 else:
                     bird.rect.bottom = block.rect.top
-
             else:
                 bird.vel_y *= 0.4
                 bird.vel_x *= 0.4
-
 def apply_damage(bird: Bird, block: Block):
     if bird._type == 'red':
         block.health -= 300
@@ -218,7 +211,6 @@ def apply_damage(bird: Bird, block: Block):
             block.health -= 400
         else:
             block.health -= 200
-
 power=True
 screen = pygame.display.set_mode((1200,800))
 pygame.display.set_caption('Angry Birds Local Multiplayer')
@@ -261,6 +253,14 @@ sling_image = pygame.transform.scale(sling_image,(30,120))
 slingr_image = pygame.transform.flip(sling_image,True,False)
 text_display1=pygame.font.Font("Fonts/White Beach.otf", 50).render("Player 1 Turn!",True,(255,0,0))
 text_display2=pygame.font.Font("Fonts/White Beach.otf", 50).render("Player 2 Turn!",True,(0,0,255))
+pygame.font.init()
+info_font = pygame.font.SysFont("Arial", 20) 
+info_text = info_font.render(
+    "Please play slowly. Game is set to low FPS to make it device friendly.",
+    True,
+    (0, 0, 0)
+)
+
 #-----------------------------------------------------------------------------------------------------------------
 game_over_font = pygame.font.SysFont('comicsansms', 80)  # or any other font you like
 game_over1_text = game_over_font.render('GAME OVER! Player 2 Won!!!', True, (255, 0, 0)) 
@@ -394,6 +394,8 @@ while power:
         screen.blit(back_button,back_rect)
         screen.blit(sling_image,(300,570))
         screen.blit(slingr_image,(870,570))
+        screen.blit(info_text, (530, 20))  # adjust position as needed
+
         if same_chance:
             screen.blit(text_display1,(470,720))
         else:

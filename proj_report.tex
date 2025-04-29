@@ -1,0 +1,97 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{listings}
+\usepackage{color}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+
+\geometry{margin=1in}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Project Report}
+\lhead{Python Code Analysis}
+\rfoot{Page \thepage}
+
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codeblue}{rgb}{0.2,0.2,0.8}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegray},
+    keywordstyle=\color{codeblue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codegray},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=4
+}
+
+\lstset{style=mystyle}
+
+\title{SSL Project Report on Angry Birds}
+\author{Ujjwal Singh \\ \texttt{24B1054@iitb.ac.in}}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This report provides an overview and analysis of the Python script titled \texttt{main.py}. The script's functionality, design, and implementation are discussed in detail, and the code is presented with explanations.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Introduction}
+The project titled "Multiplayer Angry Birds" was developed as part of our college coursework to enhance our understanding of physics-based game mechanics, event-driven programming, and networked multiplayer systems. Inspired by the popular game Angry Birds, this project aimed to replicate the fundamental gameplay with added multiplayer functionality, allowing two or more players to take turns and compete by launching projectiles at structures to earn points.
+
+The core objectives of this project were to implement realistic physics for projectile motion, simulate collisions, design engaging levels, and handle multiplayer synchronization. By recreating this environment in Python, we explored object-oriented programming, graphical interfaces using libraries like pygame, and optionally used networking concepts for player interaction. This helped us build proficiency in 
+python and its libraries.
+
+This report presents a detailed walkthrough of the implementation, code structure, and key decisions taken during development. It also reflects on the challenges faced and solutions devised during the course of this project.
+
+\section{Code Listing}
+Below is the full content of \texttt{main.py}:
+
+\lstinputlisting[language=Python]{main.py}
+
+\section{Code Explanation}
+The main.py script serves as the entry point for the Multiplayer Angry Birds game. It coordinates the game’s setup, physics, rendering, and user interaction. The code is modular, with logical separations for different components such as input handling, game physics, and multiplayer mechanics.
+
+\begin{itemize}
+    \item \textbf{Functionality:}\\
+    \textbf{Initialization and Setup:} The game initializes the window, sets the frame rate, and loads game assets (images, sounds, levels). It uses libraries like pygame for rendering graphics and handling input.\\
+    \textbf{Game Loop:} The heart of the game lies in the main loop, which repeatedly:
+    Captures user input (mouse drag to aim and release to shoot).
+    Updates the physics engine (gravity, velocity, collision detection).
+    Renders game elements including the background, birds, structures, and scores.
+    Manages turn-based multiplayer control.
+    
+
+    \item \textbf{Modules Used:} \textbf{Modules Used:} pygame,math,numpy,random.
+    \item \textbf{Logic:}\\
+    \textbf{Projectile Physics:} The script simulates realistic projectile motion using basic physics equations. Each bird's trajectory is calculated based on angle and initial velocity, and collisions are detected using bounding boxes or masks.
+\\ \textbf{Multiplayer Logic:} Players take turns launching birds. The script tracks whose turn it is, updates the scores accordingly, and handles transitions between players after each shot.
+\\ \textbf{Collision Detection and Scoring:} When a bird hits a structure or a pig, the script calculates damage based on impact force. Points are awarded for successful hits and eliminations, and scores are displayed in real-time.
+    \item \textbf{Input/Output:} The game uses real-time input and graphical output. Players interact through mouse controls to aim and launch birds, with turns handled automatically in multiplayer mode. Output includes dynamic visuals (birds, structures, scores) and sound effects using pygame. Optional input/output can involve loading level data from files or saving scores for persistence, depending on the implementation.
+\end{itemize}
+
+\section{Conclusion}
+This project successfully implemented a multiplayer version of the popular game Angry Birds, providing a turn-based, physics-driven gameplay experience using Python and pygame. It demonstrated effective use of object-oriented programming, real-time input handling, and physics simulation to create an engaging and interactive game.\\ \\
+Throughout development, Git was used for version control, enabling organized collaboration, efficient tracking of changes, and safe experimentation with new features through branches. This approach was especially helpful in managing contributions and rolling back problematic updates when needed.\\ \\
+The project also involved multiple rounds of testing and debugging, including unit-level testing of physics calculations, collision detection, and multiplayer turn logic. Regular playtesting helped identify bugs and improve the user experience, ensuring that the final product was both functional and enjoyable.\\ \\
+This project not only strengthened our programming skills but also taught us important software development practices like code versioning and iterative debugging.
+
+\end{document}
