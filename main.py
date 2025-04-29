@@ -100,7 +100,7 @@ class Bird(pygame.sprite.Sprite):
         self.rect.centerx+=self.vel_x
         self.rect.centery+=self.vel_y
         if self.grav:
-            self.vel_y+=self.grav
+            self.vel_y+=gravity
         screen.blit(self.image,self.rect)
     def shoot(self,mouse_pos,event):
         if event.type == pygame.MOUSEBUTTONDOWN:
@@ -113,17 +113,17 @@ class Bird(pygame.sprite.Sprite):
             self.rect.centerx = mouse_pos[0]
             self.rect.centery = mouse_pos[1]
         if self.launch:
-            if Bird.chances[0]==Bird.chances[1]:
+            if self.player==1:
                 if (self.rect.centerx!=315 or self.rect.centery!=580):
-                    self.vel_x=(315-self.rect.centerx)/4
-                    self.vel_y=(580-self.rect.centery)/4
+                    self.vel_x=(315-self.rect.centerx)/6
+                    self.vel_y=(580-self.rect.centery)/6
                     self.grav=True
                     self.launch=False
                     Bird.chances[0]-=1
             else:
                 if (self.rect.centerx!=870 or self.rect.centery!=580):
-                    self.vel_x=(870-self.rect.centerx)/4
-                    self.vel_y=(580-self.rect.centery)/4
+                    self.vel_x=(870-self.rect.centerx)/6
+                    self.vel_y=(580-self.rect.centery)/6
                     self.grav=True
                     self.launch=False
                     Bird.chances[1]-=1
@@ -151,61 +151,57 @@ class Block(pygame.sprite.Sprite):
 
 
 #extra functions------------------------------------------------------------------------------------------------------------
-def collision_bird(bird:Bird,block:Block):
+def collision_bird(bird: Bird, block: Block):
     if bird.rect.colliderect(block.rect):
         # Calculate differences
-        dx = abs(bird.rect.centerx - block.rect.centerx) - ((bird.rect.width+block.rect.width)/2)
-        dy = abs(bird.rect.centery - block.rect.centery) - ((bird.rect.height+block.rect.height)/2)
+        dx = abs(bird.rect.centerx - block.rect.centerx)
+        dy = abs(bird.rect.centery - block.rect.centery)
+        combined_half_width = (bird.rect.width + block.rect.width) / 2
+        combined_half_height = (bird.rect.height + block.rect.height) / 2
 
-        # Check which direction collision is stronger
-        if dx < 0 and dx<dy:#top collision
-            if abs(bird.vel_y)>12:
-                bird.vel_y=bird.vel_y/(5)
-                bird.vel_x=bird.vel_x/(5)
-                if bird._type=='red':
-                    block.health-=300
-                elif bird._type=='blue':
-                    if block._type=='ice':
-                        block.health-=400
-                    else:
-                        block.health-=200
-                elif bird._type=='chuck':
-                    if block._type=='wood':
-                        block.health-=400
-                    else:
-                        block.health-=200
-                else:
-                    if block._type=='rock':
-                        block.health-=400
-                    else:
-                        block.health-=200
+        overlap_x = combined_half_width - dx
+        overlap_y = combined_half_height - dy
+
+        if overlap_x < overlap_y:
+            # Side collision
+            if abs(bird.vel_x) > 12:
+                apply_damage(bird, block)
+            if block.health>0:
+                bird.vel_x *= -0.4
+                bird.vel_y *= 0.4
             else:
-                bird.vel_y=bird.vel_y/(-5)
-                bird.vel_x=bird.vel_x/(5)
+                bird.vel_x *= 0.4
+                bird.vel_y *= 0.4
         else:
-            if abs(bird.vel_x)>12:
-                bird.vel_y=bird.vel_y/(5)
-                bird.vel_x=bird.vel_x/(5)
-                if bird._type=='red':
-                    block.health-=300
-                elif bird._type=='blue':
-                    if block._type=='ice':
-                        block.health-=400
-                    else:
-                        block.health-=200
-                elif bird._type=='chuck':
-                    if block._type=='wood':
-                        block.health-=400
-                    else:
-                        block.health-=200
-                else:
-                    if block._type=='rock':
-                        block.health-=400
-                    else:
-                        block.health-=200
+            # Top/bottom collision
+            if abs(bird.vel_y)> 12:
+                apply_damage(bird, block)
+            if block.health>0:
+                bird.vel_y *= -0.4
+                bird.vel_x *= 0.4 
             else:
-                bird.vel_y=bird.vel_y/(5)
-                bird.vel_x=bird.vel_x/(-5)
+                bird.vel_y *= 0.4
+                bird.vel_x *= 0.4
+
+def apply_damage(bird: Bird, block: Block):
+    if bird._type == 'red':
+        block.health -= 300
+    elif bird._type == 'blue':
+        if block._type == 'ice':
+            block.health -= 400
+        else:
+            block.health -= 200
+    elif bird._type == 'chuck':
+        if block._type == 'wood':
+            block.health -= 400
+        else:
+            block.health -= 200
+    else:
+        if block._type == 'rock':
+            block.health -= 400
+        else:
+            block.health -= 200
+
 power=True
 screen = pygame.display.set_mode((1200,800))
 pygame.display.set_caption('Angry Birds Local Multiplayer')
@@ -214,6 +210,7 @@ clock = pygame.time.Clock()
 displaymenu_=2                          #to decide the screen display
 time=0                                  #to track relative time per loop
 match_no=0
+gravity=0.25
 tower_items_1=[['wood','rock','ice','wood'],['ice','rock','wood','wood']]
 tower_items_2=[['wood','rock','ice','wood'],['ice','rock','wood','wood']]
 #App variables---------------------------------------------------------------------------------------------------------------
@@ -346,15 +343,13 @@ while power:
             for j_, cell in enumerate(row):
                 tower_items_2[i_][j_].update()
         #collision
+        tower_items = tower_items_1 if Bird.chances[0] == Bird.chances[1] else tower_items_2
         for i in birds_group:
-            if same_chance:
-                for i_, row in enumerate(tower_items_1):
-                    for j_, cell in enumerate(row):
-                        collision_bird(i,cell)
-            else:
-                for i_, row in enumerate(tower_items_2):
-                    for j_, cell in enumerate(row):
-                        collision_bird(i,cell)
+            for row in tower_items:
+                for cell in row:
+                    if cell.health>0:
+                        collision_bird(i, cell)
+
 
         #view of birds
         for i in birds_group:
@@ -363,11 +358,12 @@ while power:
         for i in birds_group:
             if i.rect.collidepoint(mouse_pos):
                 if Bird.chances[i.player-1]==i.typeno:
-                    i.shoot(mouse_pos,event)
+                    for event in pygame.event.get():
+                        i.shoot(mouse_pos,event)
             if i.rect.bottom > 690 and i.vel_y>0: 
                 i.vel_y = (-0.4)*i.vel_y
                 i.vel_x = (0.4)*i.vel_x
-            if   abs(i.vel_y)<=0.1 and i.rect.bottom > 685:
+            if   abs(i.vel_y)<=0.1 and i.rect.bottom > 688:
                 i.grav=False
                 i.vel_y=0
                 i.vel_x=0
@@ -382,7 +378,7 @@ while power:
                     for i in birds_group:
                         i.grav=False
                     Bird.chances=[4,4]
-        if Bird.chances==[0,0]:
+        if Bird.chances==[0,0] and bomb2.vel_x==0:
             Bird.chances=[4,4]
 #quit mechanism-----------------------------------------------------------------------------
     for event in pygame.event.get():
