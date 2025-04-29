@@ -8,92 +8,101 @@ class Bird(pygame.sprite.Sprite):
     def __init__(self,_type,player):
         super().__init__()
         self._type=_type
+        self.typeno=0
+        self.player=player
         if self.player==1:
-            self.image = pygame.transform.scale(pygame.image.load(f'Images/birds/{_type}.png').convert_alpha(),(20,20))
+            self.image = pygame.transform.scale(pygame.image.load(f'Images/birds/{_type}.png').convert_alpha(),(25,25))
             self.rect = self.image.get_rect()
             if self._type=='red':
                 self.rect.center=(315,580)
+                self.typeno=4
             elif self._type=='blue':
                 self.rect.center=(350,685)
+                self.typeno=3
             elif self._type=='chuck':
                 self.rect.center=(385,685)
+                self.typeno=2
             elif self._type=='bomb':    
                 self.rect.center=(420,685)
+                self.typeno=1
         else:
-            self.image =pygame.transform.flip(pygame.transform.scale(pygame.image.load(f'Images/birds/{_type}.png').convert_alpha(),(20,20)),True,False)
+            self.image =pygame.transform.flip(pygame.transform.scale(pygame.image.load(f'Images/birds/{_type}.png').convert_alpha(),(25,25)),True,False)
             self.rect = self.image.get_rect()
             if self._type=='red':
-                self.rect.center=(870,580)
+                self.rect.center=(890,580)
+                self.typeno=4
             elif self._type=='blue':
-                self.rect.center=(835,685)
+                self.rect.center=(855,685)
+                self.typeno=3
             elif self._type=='chuck':
-                self.rect.center=(800,685)
+                self.rect.center=(820,685)
+                self.typeno=2
             elif self._type=='bomb':    
-                self.rect.center=(765,685)
+                self.rect.center=(785,685)
+                self.typeno=1
         self.vel_x=0
         self.vel_y=0
         self.grav=False
-        self.player=player
         self.drag=False
         self.launch=False
     def update(self):
-        if self.player==1:
-            if Bird.chances[0]==4:
-            
-                if self._type=='red':
-                    self.rect.center=(315,580)
-                elif self._type=='blue':
-                    self.rect.center=(350,685)
-                elif self._type=='chuck':
-                    self.rect.center=(385,685)
-                elif self._type=='bomb':    
-                    self.rect.center=(420,685)
-            elif Bird.chances[0]==3:
-                if self._type=='blue':
-                    self.rect.center=(315,580)
-                elif self._type=='chuck':
-                    self.rect.center=(350,685)
-                elif self._type=='bomb':
-                    self.rect.center=(385,685)
-            elif Bird.chances[0]==2:
-                if self._type=='chuck':
-                    self.rect.center=(315,580)
-                elif self._type=='bomb':
-                    self.rect.center=(350,685)
-            elif Bird.chances[0]==1:
-                if self._type=='bomb':
-                    self.rect.center=(315,580)
-        if self.player==2:
-            if Bird.chances[1]==4:
-                if self._type=='red':
-                    self.rect.center=(870,580)
-                elif self._type=='blue':
-                    self.rect.center=(835,685)
-                elif self._type=='chuck':
-                    self.rect.center=(800,685)
-                elif self._type=='bomb':    
-                    self.rect.center=(765,685)
-            elif Bird.chances[1]==3:
-                if self._type=='blue':
-                    self.rect.center=(870,580)
-                elif self._type=='chuck':
-                    self.rect.center=(835,685)
-                elif self._type=='bomb':
-                    self.rect.center=(800,685)
-            elif Bird.chances[1]==2:
-                if self._type=='chuck':
-                    self.rect.center=(870,580)
-                elif self._type=='bomb':
-                    self.rect.center=(835,685)
-            elif Bird.chances[1]==1:
-                if self._type=='bomb':
-                    self.rect.center=(870,580)
+        if not self.drag:
+            if self.player==1:
+                if Bird.chances[0]==4:
+                    if self._type=='red':
+                        self.rect.center=(315,580)
+                    elif self._type=='blue':
+                        self.rect.center=(350,680)
+                    elif self._type=='chuck':
+                        self.rect.center=(385,680)
+                    elif self._type=='bomb':    
+                        self.rect.center=(420,680)
+                elif Bird.chances[0]==3:
+                    if self._type=='blue':
+                        self.rect.center=(315,580)
+                    elif self._type=='chuck':
+                        self.rect.center=(350,680)
+                    elif self._type=='bomb':
+                        self.rect.center=(385,680)
+                elif Bird.chances[0]==2:
+                    if self._type=='chuck':
+                        self.rect.center=(315,580)
+                    elif self._type=='bomb':
+                        self.rect.center=(350,680)
+                elif Bird.chances[0]==1:
+                    if self._type=='bomb':
+                        self.rect.center=(315,580)
+            if self.player==2:
+                if Bird.chances[1]==4:
+                    if self._type=='red':
+                        self.rect.center=(885,580)
+                    elif self._type=='blue':
+                        self.rect.center=(850,680)
+                    elif self._type=='chuck':
+                        self.rect.center=(815,680)
+                    elif self._type=='bomb':    
+                        self.rect.center=(780,680)
+                elif Bird.chances[1]==3:
+                    if self._type=='blue':
+                        self.rect.center=(885,580)
+                    elif self._type=='chuck':
+                        self.rect.center=(850,680)
+                    elif self._type=='bomb':
+                        self.rect.center=(815,680)
+                elif Bird.chances[1]==2:
+                    if self._type=='chuck':
+                        self.rect.center=(885,580)
+                    elif self._type=='bomb':
+                        self.rect.center=(850,680)
+                elif Bird.chances[1]==1:
+                    if self._type=='bomb':
+                        self.rect.center=(885,580)
         self.rect.centerx+=self.vel_x
         self.rect.centery+=self.vel_y
         if self.grav:
             self.vel_y+=self.grav
         screen.blit(self.image,self.rect)
-    def shoot(self):
+    def shoot(self,mouse_pos,event):
         if event.type == pygame.MOUSEBUTTONDOWN:
                     mouse_pos = pygame.mouse.get_pos()
                     self.drag=True
@@ -101,21 +110,23 @@ class Bird(pygame.sprite.Sprite):
                     self.drag=False
                     self.launch=True
         if self.drag:                
-            red_rect.centerx = mouse_pos[0]
-            red_rect.centery = mouse_pos[1]
+            self.rect.centerx = mouse_pos[0]
+            self.rect.centery = mouse_pos[1]
         if self.launch:
             if Bird.chances[0]==Bird.chances[1]:
                 if (self.rect.centerx!=315 or self.rect.centery!=580):
-                    self.vel_x=(315-self.rect.centerx)/8
-                    self.vel_y=(580-self.rect.centery)/8
+                    self.vel_x=(315-self.rect.centerx)/4
+                    self.vel_y=(580-self.rect.centery)/4
                     self.grav=True
                     self.launch=False
+                    Bird.chances[0]-=1
             else:
                 if (self.rect.centerx!=870 or self.rect.centery!=580):
-                    self.vel_x=(870-self.rect.centerx)/8
-                    self.vel_y=(580-self.rect.centery)/8
+                    self.vel_x=(870-self.rect.centerx)/4
+                    self.vel_y=(580-self.rect.centery)/4
                     self.grav=True
                     self.launch=False
+                    Bird.chances[1]-=1
 #----------------------------------------------------------------------------------
 class Block(pygame.sprite.Sprite):
     def __init__(self,_type,posn):
@@ -133,7 +144,6 @@ class Block(pygame.sprite.Sprite):
             screen.blit(self.image,self.rect)
         elif self.health<400 and self.health>0:
             self.image = pygame.transform.scale(pygame.image.load(f'Images/tower items/{self._type}_d.png').convert_alpha(),(80,40))
-            self.rect = self.image.get_rect()
             screen.blit(self.image,self.rect)
         
         
@@ -141,66 +151,61 @@ class Block(pygame.sprite.Sprite):
 
 
 #extra functions------------------------------------------------------------------------------------------------------------
-def collision_bird(rect1: Bird,rect2: Block):
-    if rect1.colliderect(rect2):
+def collision_bird(bird:Bird,block:Block):
+    if bird.rect.colliderect(block.rect):
         # Calculate differences
-        dx = abs(rect1.centerx - rect2.centerx) - ((rect1.width+rect2.width)/2)
-        dy = abs(rect1.centery - rect2.centery) - ((rect1.height+rect2.height)/2)
+        dx = abs(bird.rect.centerx - block.rect.centerx) - ((bird.rect.width+block.rect.width)/2)
+        dy = abs(bird.rect.centery - block.rect.centery) - ((bird.rect.height+block.rect.height)/2)
 
         # Check which direction collision is stronger
         if dx < 0 and dx<dy:#top collision
-            if abs(rect1.vel_y)>12:
-                rect1.vel_y=rect1.vel_y/(5)
-                rect1.vel_x=rect1.vel_x/(5)
-                if rect1._type=='red':
-                    rect2.health-=300
-                elif rect1._type=='blue':
-                    if rect2._type=='ice':
-                        rect2.health-=400
+            if abs(bird.vel_y)>12:
+                bird.vel_y=bird.vel_y/(5)
+                bird.vel_x=bird.vel_x/(5)
+                if bird._type=='red':
+                    block.health-=300
+                elif bird._type=='blue':
+                    if block._type=='ice':
+                        block.health-=400
                     else:
-                        rect2.health-=200
-                elif rect1._type=='chuck':
-                    if rect2._type=='wood':
-                        rect2.health-=400
+                        block.health-=200
+                elif bird._type=='chuck':
+                    if block._type=='wood':
+                        block.health-=400
                     else:
-                        rect2.health-=200
+                        block.health-=200
                 else:
-                    if rect2._type=='rock':
-                        rect2.health-=400
+                    if block._type=='rock':
+                        block.health-=400
                     else:
-                        rect2.health-=200
+                        block.health-=200
             else:
-                rect1.vel_y=rect1.vel_y/(-5)
-                rect1.vel_x=rect1.vel_x/(5)
+                bird.vel_y=bird.vel_y/(-5)
+                bird.vel_x=bird.vel_x/(5)
         else:
-            if abs(rect1.vel_x)>12:
-                rect1.vel_y=rect1.vel_y/(5)
-                rect1.vel_x=rect1.vel_x/(5)
-                if rect1._type=='red':
-                    rect2.health-=300
-                elif rect1._type=='blue':
-                    if rect2._type=='ice':
-                        rect2.health-=400
+            if abs(bird.vel_x)>12:
+                bird.vel_y=bird.vel_y/(5)
+                bird.vel_x=bird.vel_x/(5)
+                if bird._type=='red':
+                    block.health-=300
+                elif bird._type=='blue':
+                    if block._type=='ice':
+                        block.health-=400
                     else:
-                        rect2.health-=200
-                elif rect1._type=='chuck':
-                    if rect2._type=='wood':
-                        rect2.health-=400
+                        block.health-=200
+                elif bird._type=='chuck':
+                    if block._type=='wood':
+                        block.health-=400
                     else:
-                        rect2.health-=200
+                        block.health-=200
                 else:
-                    if rect2._type=='rock':
-                        rect2.health-=400
+                    if block._type=='rock':
+                        block.health-=400
                     else:
-                        rect2.health-=200
+                        block.health-=200
             else:
-                rect1.vel_y=rect1.vel_y/(5)
-                rect1.vel_x=rect1.vel_x/(-5)
-def shoot_():
-    if Bird.chances[0]==Bird.chances[1]:
-        Bird.chances[0]-=1
-    else:
-        Bird.chances[1]-=1
+                bird.vel_y=bird.vel_y/(5)
+                bird.vel_x=bird.vel_x/(-5)
 power=True
 screen = pygame.display.set_mode((1200,800))
 pygame.display.set_caption('Angry Birds Local Multiplayer')
@@ -208,17 +213,9 @@ clock = pygame.time.Clock()
 #General Variables-----------------------------------------------------------------------------------------------------------
 displaymenu_=2                          #to decide the screen display
 time=0                                  #to track relative time per loop
-mouse_pos=pygame.mouse.get_pos()
 match_no=0
-gravity=0.25
-grav_on=False
-drag=False
 tower_items_1=[['wood','rock','ice','wood'],['ice','rock','wood','wood']]
 tower_items_2=[['wood','rock','ice','wood'],['ice','rock','wood','wood']]
-#todelete
-launch=False
-vel_x=0
-vel_y=0
 #App variables---------------------------------------------------------------------------------------------------------------
 
 #Surface,rectangles and image initiation-------------------------------------------------------------------------------------
@@ -244,23 +241,8 @@ game_page = pygame.transform.scale(game_page,(1200,800))
 sling_image = pygame.image.load('Images/Slingshots/slingshot.png').convert_alpha()
 sling_image = pygame.transform.scale(sling_image,(30,120))
 slingr_image = pygame.transform.flip(sling_image,True,False)
-red_image_game = pygame.transform.scale(red_image,(20,20))
-red_rect=red_image_game.get_rect(center =(315,580))
-blue_image_game=pygame.image.load('Images/birds/blue.png').convert_alpha()
-blue_image_game=pygame.transform.scale(blue_image_game,(20,20))
-blue_rect=blue_image_game.get_rect(center =(280,685))
-wood = pygame.image.load('Images/tower items/wood.png').convert_alpha()
-wood = pygame.transform.scale(wood,(80,40))
-ice = pygame.image.load('Images/tower items/ice.png').convert_alpha()
-ice = pygame.transform.scale(ice,(80,40))
-rock = pygame.image.load('Images/tower items/rock.png').convert_alpha()
-rock = pygame.transform.scale(rock,(80,40))
-wood_d = pygame.image.load('Images/tower items/wood_d.png').convert_alpha()
-wood_d = pygame.transform.scale(wood_d,(80,40))
-ice_d = pygame.image.load('Images/tower items/ice_d.png').convert_alpha()
-ice_d = pygame.transform.scale(ice_d,(80,40))
-rock_d = pygame.image.load('Images/tower items/rock_d.png').convert_alpha()
-rock_d = pygame.transform.scale(rock_d,(80,40))
+text_display1=pygame.font.Font("Fonts/White Beach.otf", 50).render("Player 1 Turn!",True,(255,0,0))
+text_display2=pygame.font.Font("Fonts/White Beach.otf", 50).render("Player 2 Turn!",True,(0,0,255))
 #--------
 for i_, row in enumerate(tower_items_1):
     for j_, cell in enumerate(row):
@@ -268,7 +250,24 @@ for i_, row in enumerate(tower_items_1):
 for i_, row in enumerate(tower_items_2):
     for j_, cell in enumerate(row):
         tower_items_2[i_][j_]=Block(cell,[2,i_,j_])
-
+###
+red1=Bird('red',1)
+blue1=Bird('blue',1)
+chuck1=Bird('chuck',1)
+bomb1=Bird('bomb',1)
+red2=Bird('red',2)
+blue2=Bird('blue',2)
+chuck2=Bird('chuck',2)
+bomb2=Bird('bomb',2)
+birds_group=pygame.sprite.Group()
+birds_group.add(red1)
+birds_group.add(blue1)
+birds_group.add(chuck1)
+birds_group.add(bomb1)
+birds_group.add(red2)
+birds_group.add(blue2)
+birds_group.add(chuck2)
+birds_group.add(bomb2)
 #--------
 #match select page
 match_select_page = pygame.image.load('Images/Background/match_select_page.jpg').convert()
@@ -335,6 +334,10 @@ while power:
         screen.blit(back_button,back_rect)
         screen.blit(sling_image,(300,570))
         screen.blit(slingr_image,(870,570))
+        if Bird.chances[0]==Bird.chances[1]:
+            screen.blit(text_display1,(470,100))
+        else:
+            screen.blit(text_display2,(470,100))
         #screen display of tower items
         for i_, row in enumerate(tower_items_1):
             for j_, cell in enumerate(row):
@@ -342,71 +345,51 @@ while power:
         for i_, row in enumerate(tower_items_2):
             for j_, cell in enumerate(row):
                 tower_items_2[i_][j_].update()
-        #collision mechanism
-#for i in tower_items_1:
- #           for j in i:
-  #              if j[2].colliderect(red_rect) and j[1]>0:
-   #                 if (vel_x**2 + vel_y**2)>150:
-    #                    j[1]-=400
-     #                   vel_x=vel_x/(5)
-      #                  vel_y=vel_y/5
-       #             elif (vel_x**2+vel_y**2)>70:
-        #                j[1]-=200
-         #               vel_x=vel_x/(-5)
-          #              vel_y=vel_y/5
-           #         else:
-            #            vel_x= vel_x/(-5)
-             #           vel_y=(vel_y)/(-5)
+        #collision
+        for i in birds_group:
+            if Bird.chances[0]==Bird.chances[1]:
+                for i_, row in enumerate(tower_items_1):
+                    for j_, cell in enumerate(row):
+                        collision_bird(i,cell)
+            else:
+                for i_, row in enumerate(tower_items_2):
+                    for j_, cell in enumerate(row):
+                        collision_bird(i,cell)
+
+        #view of birds
+        for i in birds_group:
+            i.update()
+        #shoot mechanism
+        for i in birds_group:
+            if i.rect.collidepoint(mouse_pos):
+                if Bird.chances[i.player-1]==i.typeno:
+                    i.shoot(mouse_pos,event)
+            if i.rect.bottom > 690 and i.vel_y>0: 
+                i.vel_y = (-0.4)*i.vel_y
+                i.vel_x = (0.4)*i.vel_x
+            if   abs(i.vel_y)<=0.1 and i.rect.bottom > 685:
+                i.grav=False
+                i.vel_y=0
+                i.vel_x=0
+                i.rect.bottom=690
         if back_rect.collidepoint(mouse_pos):
             for event in pygame.event.get():
                 if event.type == pygame.MOUSEBUTTONDOWN:
                     displaymenu_=1
                     for i_, row in enumerate(tower_items_1):
                         for j_, cell in enumerate(row):
-                            cell[1]=400
-                            red_rect.x = 305
-                            red_rect.y = 580
-                            vel_x=0
-                            vel_y=0
-                            grav_on=False
-        screen.blit(red_image_game,red_rect)
-        screen.blit(blue_image_game,blue_rect)
-        #shoot mechanism
-        if red_rect.collidepoint(mouse_pos):
-            for event in pygame.event.get():
-                if event.type == pygame.MOUSEBUTTONDOWN:
-                    mouse_pos = pygame.mouse.get_pos()
-                    drag=True
-                if event.type == pygame.MOUSEBUTTONUP:
-                    drag=False
-                    launch=True
-        if drag:                
-            red_rect.x = mouse_pos[0] - 10
-            red_rect.y = mouse_pos[1] - 10
-        if launch:
-            if (red_rect.x!=305 or red_rect.y!=580):
-                vel_x=(305-red_rect.x)/8
-                vel_y=(580-red_rect.y)/8
-                grav_on=True
-                launch=False
-        red_rect.x += vel_x
-        red_rect.y += vel_y
-        if grav_on:vel_y+=gravity
-        if red_rect.bottom > 690 and vel_y>0: 
-            vel_y = (-0.4)*vel_y
-            vel_x = (0.4)*vel_x
-        if  (vel_x**2 + vel_y**2)<=0.01 and red_rect.bottom > 685:
-            grav_on=False
-            vel_y=0
-            vel_x=0
-            red_rect.bottom=690
+                            cell.health=400
+                    for i in birds_group:
+                        i.grav=False
+                    Bird.chances=[4,4]
+        if Bird.chances==[0,0]:
+            Bird.chances=[4,4]
 #quit mechanism-----------------------------------------------------------------------------
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             power = False
 #displayupdate------------------------------------------------------------------------------
     pygame.display.update()
-
     clock.tick(60)
     time+=1
 #To quit the game---------------------------------------------------------------------------
